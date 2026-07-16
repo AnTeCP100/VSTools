@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<CommandTable xmlns="http://schemas.microsoft.com/VisualStudio/2005-10-18/CommandTable" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+
+  <Extern href="stdidcmd.h" />
+  <Extern href="vsshlids.h" />
+
+  <Commands package="guidMethodJumperPackage">
+    <Groups>
+      <Group guid="guidMethodJumperCmdSet" id="MethodJumperMenuGroup" priority="0x0600">
+        <Parent guid="guidSHLMainMenu" id="IDM_VS_MENU_TOOLS" />
+      </Group>
+    </Groups>
+
+    <Buttons>
+      <Button guid="guidMethodJumperCmdSet" id="MethodJumperCommandId" priority="0x0100" type="Button">
+        <Parent guid="guidMethodJumperCmdSet" id="MethodJumperMenuGroup" />
+        <Strings>
+          <ButtonText>Jump to Method</ButtonText>
+          <LocCanonicalName>.Tools.JumpToMethod</LocCanonicalName>
+        </Strings>
+      </Button>
+    </Buttons>
+  </Commands>
+
+  <!-- Default shortcut Ctrl+Alt+T (replaces Document Outline); can be overridden in Tools > Options > Keyboard -->
+  <KeyBindings>
+    <KeyBinding guid="guidMethodJumperCmdSet" id="MethodJumperCommandId"
+                editor="guidVSStd97" key1="T" mod1="Control Alt" />
+  </KeyBindings>
+
+  <Symbols>
+    <!-- Must match MethodJumperPackage.PackageGuidString -->
+    <GuidSymbol name="guidMethodJumperPackage" value="{60a8f4cf-d51e-4318-9c26-46c253007686}" />
+
+    <!-- Must match MethodJumperCommand.CommandSet -->
+    <GuidSymbol name="guidMethodJumperCmdSet" value="{3f8a2b6e-9c41-4d27-a1b5-7e0d6c9f2a84}">
+      <IDSymbol name="MethodJumperMenuGroup" value="0x1020" />
+      <IDSymbol name="MethodJumperCommandId" value="0x0100" />
+    </GuidSymbol>
+  </Symbols>
+</CommandTable>
