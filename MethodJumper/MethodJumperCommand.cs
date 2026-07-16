@@ -39,10 +39,18 @@ namespace MethodJumper
             commandService = commandService ?? throw new ArgumentNullException(nameof(commandService));
 
             commandService.AddCommand(new MenuCommand(
-                (s, e) => Execute(methodsMode: true),
+                (s, e) =>
+                {
+                    ThreadHelper.ThrowIfNotOnUIThread();
+                    Execute(methodsMode: true);
+                },
                 new CommandID(CommandSet, CommandId)));
             commandService.AddCommand(new MenuCommand(
-                (s, e) => Execute(methodsMode: false),
+                (s, e) =>
+                {
+                    ThreadHelper.ThrowIfNotOnUIThread();
+                    Execute(methodsMode: false);
+                },
                 new CommandID(CommandSet, PropertyCommandId)));
         }
 
