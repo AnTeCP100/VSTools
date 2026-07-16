@@ -4,7 +4,7 @@
     <Identity Id="MethodJumper.2d65105e-7294-4dd1-905f-05e486a72405" Version="1.0" Language="en-US" Publisher="Jacky Hsu" />
     <DisplayName>MethodJumper</DisplayName>
     <Description xml:space="preserve">Keyboard-first method navigation. Press Ctrl+Alt+T to pop up a list of methods in the current file, type to filter, arrow keys to select, Enter to jump. The popup auto-closes on selection or focus loss. Supports C# (Roslyn-based), C/C++ and Java (heuristic parser).</Description>
-    <MoreInfo>https://github.com/jackyhsu/VSTools</MoreInfo>
+    <MoreInfo>https://github.com/AnTeCP100/VSTools</MoreInfo>
     <License>LICENSE.txt</License>
     <Tags>navigation;method;jump;outline;productivity;keyboard;C#;C++;Java</Tags>
   </Metadata>
