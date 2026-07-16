@@ -85,6 +85,11 @@ namespace MethodJumper
             ConfirmSelection();
         }
 
+        private void Header_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            DragMove(); // borderless window: allow dragging by the header text
+        }
+
         private void FilterBox_TextChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
         {
             string keyword = FilterBox.Text?.Trim() ?? string.Empty;
@@ -97,25 +102,4 @@ namespace MethodJumper
             MemberListBox.SelectedIndex = 0;
         }
 
-        private void Window_Deactivated(object sender, System.EventArgs e)
-        {
-            CloseSafely(); // auto-close on focus loss to avoid a lingering window
-        }
-
-        protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
-        {
-            // Covers user-initiated close (X button, Alt+F4): Deactivated fires during
-            // the closing sequence, so mark _closing first to avoid calling Close() again.
-            _closing = true;
-            base.OnClosing(e);
-        }
-
-        private void CloseSafely()
-        {
-            if (_closing)
-                return;
-            _closing = true;
-            Close();
-        }
-    }
-}
+        private void Window_Deactivated(

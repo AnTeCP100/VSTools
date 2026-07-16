@@ -20,10 +20,16 @@ namespace MethodJumper
     /// </summary>
     internal sealed class MethodJumperCommand
     {
-        public const int CommandId = 0x0100;
+        public const int CommandId = 0x0100;         // Jump to Method
+        public const int PropertyCommandId = 0x0101; // Jump to Property/Type
 
         /// <summary>Must match guidMethodJumperCmdSet in the .vsct file.</summary>
         public static readonly Guid CommandSet = new Guid("3f8a2b6e-9c41-4d27-a1b5-7e0d6c9f2a84");
+
+        private static readonly HashSet<string> MethodKinds = new HashSet<string>
+        {
+            "Method", "Constructor", "Function"
+        };
 
         private readonly AsyncPackage _package;
 
@@ -32,9 +38,12 @@ namespace MethodJumper
             _package = package ?? throw new ArgumentNullException(nameof(package));
             commandService = commandService ?? throw new ArgumentNullException(nameof(commandService));
 
-            var menuCommandId = new CommandID(CommandSet, CommandId);
-            var menuItem = new MenuCommand(Execute, menuCommandId);
-            commandService.AddCommand(menuItem);
+            commandService.AddCommand(new MenuCommand(
+                (s, e) => Execute(methodsMode: true),
+                new CommandID(CommandSet, CommandId)));
+            commandService.AddCommand(new MenuCommand(
+                (s, e) => Execute(methodsMode: false),
+                new CommandID(CommandSet, PropertyCommandId)));
         }
 
         public static MethodJumperCommand Instance { get; private set; }
@@ -48,7 +57,10 @@ namespace MethodJumper
             Instance = new MethodJumperCommand(package, commandService);
         }
 
-        private void Execute(object sender, EventArgs e)
+        /// <param name="methodsMode">
+        /// true: methods/constructors/functions. false: properties and type declarations.
+        /// </param>
+        private void Execute(bool methodsMode)
         {
             ThreadHelper.ThrowIfNotOnUIThread();
 
@@ -86,60 +98,24 @@ namespace MethodJumper
                     return;
             }
 
+            members = members
+                .Where(m => MethodKinds.Contains(m.Kind) == methodsMode)
+                .ToList();
+
             if (members.Count == 0)
             {
-                dte.StatusBar.Text = "MethodJumper: No members found in the current file.";
+                dte.StatusBar.Text = methodsMode
+                    ? "MethodJumper: No methods found in the current file."
+                    : "MethodJumper: No properties or types found in the current file.";
                 return;
             }
 
-            var window = new MethodListWindow(members);
-            // Set the VS main window as owner so the popup stays on the right screen and on top
-            new WindowInteropHelper(window) { Owner = dte.MainWindow.HWnd };
+            // Sort alphabetically (case-insensitive); same name falls back to line order
+            members = members
+                .OrderBy(m => m.Name, System.StringComparer.OrdinalIgnoreCase)
+                .ThenBy(m => m.Line)
+                .ToList();
 
-            if (window.ShowDialog() == true && window.SelectedMember != null)
+            var window = new MethodListWindow(members)
             {
-                var selection = (TextSelection)doc.Selection;
-                selection.MoveToLineAndOffset(window.SelectedMember.Line, 1);
-                doc.Activate(); // return focus to the editor
-            }
-        }
-
-        /// <summary>
-        /// Currently parses Method / Constructor / Property. Extend here for Field, Enum, etc. as needed.
-        /// </summary>
-        private static List<MethodInfo> ExtractMembers(string code)
-        {
-            var result = new List<MethodInfo>();
-            SyntaxNode root = CSharpSyntaxTree.ParseText(code).GetRoot();
-
-            foreach (SyntaxNode node in root.DescendantNodes())
-            {
-                switch (node)
-                {
-                    case ConstructorDeclarationSyntax ctor:
-                        result.Add(Create(ctor.Identifier.Text, "Constructor", node));
-                        break;
-                    case MethodDeclarationSyntax method:
-                        result.Add(Create(method.Identifier.Text, "Method", node));
-                        break;
-                    case PropertyDeclarationSyntax prop:
-                        result.Add(Create(prop.Identifier.Text, "Property", node));
-                        break;
-                }
-            }
-
-            return result.OrderBy(m => m.Line).ToList();
-        }
-
-        private static MethodInfo Create(string name, string kind, SyntaxNode node)
-        {
-            return new MethodInfo
-            {
-                Name = name,
-                Kind = kind,
-                Line = node.GetLocation().GetLineSpan().StartLinePosition.Line + 1,
-                ContainingType = (node.Ancestors().OfType<TypeDeclarationSyntax>().FirstOrDefault())?.Identifier.Text ?? string.Empty
-            };
-        }
-    }
-}
+                Title = methodsMode ? "Method Jumper — Methods" : "Method Jumper — Prop

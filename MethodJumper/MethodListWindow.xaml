@@ -4,12 +4,20 @@
         Title="Method Jumper"
         Width="520" Height="420"
         WindowStartupLocation="CenterScreen"
-        WindowStyle="ToolWindow"
+        WindowStyle="None"
         ShowInTaskbar="False"
         ResizeMode="NoResize"
+        BorderBrush="#FF007ACC"
+        BorderThickness="1"
         PreviewKeyDown="Window_PreviewKeyDown"
         Deactivated="Window_Deactivated">
     <DockPanel Margin="8">
+        <TextBlock DockPanel.Dock="Top"
+                   Text="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}"
+                   FontWeight="SemiBold"
+                   Foreground="#FF007ACC"
+                   Margin="2,0,0,6"
+                   MouseLeftButtonDown="Header_MouseLeftButtonDown" />
         <TextBox x:Name="FilterBox"
                  DockPanel.Dock="Top"
                  Margin="0,0,0,8"
@@ -26,12 +34,4 @@
                                    Opacity="0.5" />
                         <TextBlock>
                             <Run Text="{Binding Name}" FontWeight="SemiBold" />
-                            <Run Text="{Binding Kind, StringFormat=' — {0}'}" Foreground="Gray" />
-                            <Run Text="{Binding ContainingType, StringFormat=' ({0})'}" Foreground="Gray" />
-                        </TextBlock>
-                    </DockPanel>
-                </DataTemplate>
-            </ListBox.ItemTemplate>
-        </ListBox>
-    </DockPanel>
-</Window>
+               

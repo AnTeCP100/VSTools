@@ -4,8 +4,13 @@
 
 ## 使用方式
 
-1. 在 C# 檔案中按 `Ctrl+Alt+T`(或 `Tools > Jump to Method`)
-2. 直接輸入文字即可篩選成員名稱(不分大小寫)
+| 快捷鍵 | 清單內容 |
+|---|---|
+| `Ctrl+Alt+T` | 方法(Method / Constructor / Function) |
+| `Ctrl+Shift+Alt+T` | 屬性與型別(Property / Class / Struct / Interface / Enum) |
+
+1. 在程式碼檔案中按快捷鍵(或 `Tools > Jump to Method` / `Jump to Property/Type`)
+2. 直接輸入文字即可篩選成員名稱(不分大小寫),清單依字母排序
 3. `↑` / `↓` 選取,`Enter` 跳轉並關閉,`Esc` 或點擊視窗外取消(失焦自動關閉)
 
 ## 支援語言
