@@ -118,4 +118,55 @@ namespace MethodJumper
 
             var window = new MethodListWindow(members)
             {
-                Title = methodsMode ? "Method Jumper — Methods" : "Method Jumper — Prop
+                Title = methodsMode ? "Method Jumper — Methods" : "Method Jumper — Properties / Types"
+            };
+            // Set the VS main window as owner so the popup stays on the right screen and on top
+            new WindowInteropHelper(window) { Owner = dte.MainWindow.HWnd };
+
+            if (window.ShowDialog() == true && window.SelectedMember != null)
+            {
+                var selection = (TextSelection)doc.Selection;
+                selection.MoveToLineAndOffset(window.SelectedMember.Line, 1);
+                doc.Activate(); // return focus to the editor
+            }
+        }
+
+        /// <summary>
+        /// Currently parses Method / Constructor / Property. Extend here for Field, Enum, etc. as needed.
+        /// </summary>
+        private static List<MethodInfo> ExtractMembers(string code)
+        {
+            var result = new List<MethodInfo>();
+            SyntaxNode root = CSharpSyntaxTree.ParseText(code).GetRoot();
+
+            foreach (SyntaxNode node in root.DescendantNodes())
+            {
+                switch (node)
+                {
+                    case ConstructorDeclarationSyntax ctor:
+                        result.Add(Create(ctor.Identifier.Text, "Constructor", node));
+                        break;
+                    case MethodDeclarationSyntax method:
+                        result.Add(Create(method.Identifier.Text, "Method", node));
+                        break;
+                    case PropertyDeclarationSyntax prop:
+                        result.Add(Create(prop.Identifier.Text, "Property", node));
+                        break;
+                }
+            }
+
+            return result.OrderBy(m => m.Line).ToList();
+        }
+
+        private static MethodInfo Create(string name, string kind, SyntaxNode node)
+        {
+            return new MethodInfo
+            {
+                Name = name,
+                Kind = kind,
+                Line = node.GetLocation().GetLineSpan().StartLinePosition.Line + 1,
+                ContainingType = (node.Ancestors().OfType<TypeDeclarationSyntax>().FirstOrDefault())?.Identifier.Text ?? string.Empty
+            };
+        }
+    }
+}

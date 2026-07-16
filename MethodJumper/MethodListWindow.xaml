@@ -34,4 +34,12 @@
                                    Opacity="0.5" />
                         <TextBlock>
                             <Run Text="{Binding Name}" FontWeight="SemiBold" />
-               
+                            <Run Text="{Binding Kind, StringFormat=' — {0}'}" Foreground="Gray" />
+                            <Run Text="{Binding ContainingType, StringFormat=' ({0})'}" Foreground="Gray" />
+                        </TextBlock>
+                    </DockPanel>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+    </DockPanel>
+</Window>

@@ -34,4 +34,20 @@
        Ctrl+Shift+Alt+T = Jump to Property/Type -->
   <KeyBindings>
     <KeyBinding guid="guidMethodJumperCmdSet" id="MethodJumperCommandId"
-                editor="guidVSStd97" key1="T" 
+                editor="guidVSStd97" key1="T" mod1="Control Alt" />
+    <KeyBinding guid="guidMethodJumperCmdSet" id="PropertyJumperCommandId"
+                editor="guidVSStd97" key1="T" mod1="Control Shift Alt" />
+  </KeyBindings>
+
+  <Symbols>
+    <!-- Must match MethodJumperPackage.PackageGuidString -->
+    <GuidSymbol name="guidMethodJumperPackage" value="{60a8f4cf-d51e-4318-9c26-46c253007686}" />
+
+    <!-- Must match MethodJumperCommand.CommandSet -->
+    <GuidSymbol name="guidMethodJumperCmdSet" value="{3f8a2b6e-9c41-4d27-a1b5-7e0d6c9f2a84}">
+      <IDSymbol name="MethodJumperMenuGroup" value="0x1020" />
+      <IDSymbol name="MethodJumperCommandId" value="0x0100" />
+      <IDSymbol name="PropertyJumperCommandId" value="0x0101" />
+    </GuidSymbol>
+  </Symbols>
+</CommandTable>
