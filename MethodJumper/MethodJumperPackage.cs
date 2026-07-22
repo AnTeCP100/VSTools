@@ -49,6 +49,7 @@ namespace MethodJumper
             await this.JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
 
             await MethodJumperCommand.InitializeAsync(this);
+            await ErrorListCommand.InitializeAsync(this);
         }
 
         #endregion

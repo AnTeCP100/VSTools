@@ -26,17 +26,27 @@
           <LocCanonicalName>.Tools.JumpToProperty</LocCanonicalName>
         </Strings>
       </Button>
+      <Button guid="guidMethodJumperCmdSet" id="ErrorListCommandId" priority="0x0102" type="Button">
+        <Parent guid="guidMethodJumperCmdSet" id="MethodJumperMenuGroup" />
+        <Strings>
+          <ButtonText>Jump to Error</ButtonText>
+          <LocCanonicalName>.Tools.JumpToError</LocCanonicalName>
+        </Strings>
+      </Button>
     </Buttons>
   </Commands>
 
   <!-- Default shortcuts (can be overridden in Tools > Options > Keyboard):
        Ctrl+Alt+T       = Jump to Method (replaces Document Outline)
-       Ctrl+Shift+Alt+T = Jump to Property/Type -->
+       Ctrl+Shift+Alt+T = Jump to Property/Type
+       Ctrl+Alt+E       = Show Error List (note: default VS binds this to Debug.Exceptions) -->
   <KeyBindings>
     <KeyBinding guid="guidMethodJumperCmdSet" id="MethodJumperCommandId"
                 editor="guidVSStd97" key1="T" mod1="Control Alt" />
     <KeyBinding guid="guidMethodJumperCmdSet" id="PropertyJumperCommandId"
                 editor="guidVSStd97" key1="T" mod1="Control Shift Alt" />
+    <KeyBinding guid="guidMethodJumperCmdSet" id="ErrorListCommandId"
+                editor="guidVSStd97" key1="E" mod1="Control Alt" />
   </KeyBindings>
 
   <Symbols>
@@ -48,6 +58,7 @@
       <IDSymbol name="MethodJumperMenuGroup" value="0x1020" />
       <IDSymbol name="MethodJumperCommandId" value="0x0100" />
       <IDSymbol name="PropertyJumperCommandId" value="0x0101" />
+      <IDSymbol name="ErrorListCommandId" value="0x0102" />
     </GuidSymbol>
   </Symbols>
 </CommandTable>

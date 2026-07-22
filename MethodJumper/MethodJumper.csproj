@@ -50,15 +50,24 @@
   <ItemGroup>
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="CStyleParser.cs" />
+    <Compile Include="ErrorInfo.cs" />
+    <Compile Include="ErrorListCommand.cs" />
     <Compile Include="MethodInfo.cs" />
     <Compile Include="MethodJumperCommand.cs" />
     <Compile Include="MethodJumperPackage.cs" />
     <Compile Include="MethodListWindow.xaml.cs">
       <DependentUpon>MethodListWindow.xaml</DependentUpon>
     </Compile>
+    <Compile Include="ErrorListWindow.xaml.cs">
+      <DependentUpon>ErrorListWindow.xaml</DependentUpon>
+    </Compile>
   </ItemGroup>
   <ItemGroup>
     <Page Include="MethodListWindow.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="ErrorListWindow.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>

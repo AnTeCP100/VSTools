@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011" xmlns:d="http://schemas.microsoft.com/developer/vsx-schema-design/2011">
   <Metadata>
-    <Identity Id="MethodJumper.2d65105e-7294-4dd1-905f-05e486a72405" Version="1.1" Language="en-US" Publisher="Jacky_hsu" />
+    <Identity Id="MethodJumper.2d65105e-7294-4dd1-905f-05e486a72405" Version="2.0" Language="en-US" Publisher="Jacky_hsu" />
     <DisplayName>MethodJumper</DisplayName>
-    <Description xml:space="preserve">Keyboard-first method navigation. Press Ctrl+Alt+T to pop up a list of methods in the current file, type to filter, arrow keys to select, Enter to jump. The popup auto-closes on selection or focus loss. Supports C# (Roslyn-based), C/C++ and Java (heuristic parser).</Description>
+    <Description xml:space="preserve">Keyboard-first navigation. Ctrl+Alt+T pops up the methods in the current file, Ctrl+Shift+Alt+T the properties/types, and Ctrl+Alt+E the Error List (errors/warnings, current file or whole solution) — type to filter, arrow keys to select, Enter to jump. Popups auto-close on selection or focus loss. Supports C# (Roslyn-based), C/C++ and Java (heuristic parser).</Description>
     <MoreInfo>https://github.com/AnTeCP100/VSTools</MoreInfo>
     <License>LICENSE.txt</License>
-    <Tags>navigation;method;jump;outline;productivity;keyboard;C#;C++;Java</Tags>
+    <Tags>navigation;method;jump;outline;error;errorlist;productivity;keyboard;C#;C++;Java</Tags>
   </Metadata>
   <Installation>
     <InstallationTarget Id="Microsoft.VisualStudio.Community" Version="[17.0, 18.0)">

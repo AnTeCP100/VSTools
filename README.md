@@ -6,7 +6,7 @@ Visual Studio Community 延伸工具集。這個方案 (solution) 收錄多個�
 
 | 專案 | 說明 | 狀態 |
 |---|---|---|
-| [MethodJumper](MethodJumper/README.md) | `Ctrl+Alt+T` 跳出目前檔案的方法清單,鍵盤選取後 Enter 直接跳轉並自動關閉。支援 C#(Roslyn)、C/C++、Java。用來取代體驗不佳的內建 Document Outline。 | ✅ 可用 |
+| [MethodJumper](MethodJumper/README.md) | 鍵盤優先的導覽彈窗:`Ctrl+Alt+T` 方法清單、`Ctrl+Shift+Alt+T` 屬性/型別、`Ctrl+Alt+E` 錯誤清單(錯誤/警告,可切此檔案或整個方案)。輸入即篩選,Enter 跳轉並自動關閉。支援 C#(Roslyn)、C/C++、Java。 | ✅ 可用 (v2.0) |
 
 之後會陸續加入其他工具專案。
 
