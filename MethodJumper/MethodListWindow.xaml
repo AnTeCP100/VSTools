@@ -18,11 +18,24 @@
                    Foreground="#FF007ACC"
                    Margin="2,0,0,6"
                    MouseLeftButtonDown="Header_MouseLeftButtonDown" />
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="2,0,0,6">
+            <TextBlock Text="Sort:" Margin="0,0,8,0" VerticalAlignment="Center" Opacity="0.7" />
+            <RadioButton x:Name="SortByNameRadio" Content="Name" GroupName="Sort" IsChecked="True"
+                         Margin="0,0,12,0" VerticalAlignment="Center" Checked="Sort_Changed" />
+            <RadioButton x:Name="SortByLineRadio" Content="Line" GroupName="Sort"
+                         VerticalAlignment="Center" Checked="Sort_Changed" />
+        </StackPanel>
         <TextBox x:Name="FilterBox"
                  DockPanel.Dock="Top"
                  Margin="0,0,0,8"
                  Padding="4,2"
                  TextChanged="FilterBox_TextChanged" />
+        <TextBlock x:Name="EmptyText"
+                   DockPanel.Dock="Bottom"
+                   Text="No matching items"
+                   Foreground="Gray"
+                   Margin="2,4,0,0"
+                   Visibility="Collapsed" />
         <ListBox x:Name="MemberListBox"
                  MouseDoubleClick="MemberListBox_MouseDoubleClick"
                  HorizontalContentAlignment="Stretch">

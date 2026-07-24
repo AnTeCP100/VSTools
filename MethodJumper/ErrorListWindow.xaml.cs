@@ -20,6 +20,9 @@ namespace MethodJumper
 
         public ErrorInfo SelectedError { get; private set; }
 
+        /// <summary>Set when the user pressed another MethodJumper shortcut to swap popups.</summary>
+        internal JumperTarget SwitchRequest { get; private set; } = JumperTarget.None;
+
         public ErrorListWindow(List<ErrorInfo> errors, string currentFile)
         {
             InitializeComponent();
@@ -99,6 +102,16 @@ namespace MethodJumper
 
         private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
         {
+            // Another MethodJumper shortcut pressed while this popup is open: swap popups.
+            var target = JumperPopups.DetectSwitch(e);
+            if (target != JumperTarget.None)
+            {
+                SwitchRequest = target;
+                e.Handled = true;
+                CloseSafely();
+                return;
+            }
+
             switch (e.Key)
             {
                 case Key.Down:

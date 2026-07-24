@@ -52,6 +52,7 @@
     <Compile Include="CStyleParser.cs" />
     <Compile Include="ErrorInfo.cs" />
     <Compile Include="ErrorListCommand.cs" />
+    <Compile Include="JumperPopups.cs" />
     <Compile Include="MethodInfo.cs" />
     <Compile Include="MethodJumperCommand.cs" />
     <Compile Include="MethodJumperPackage.cs" />
@@ -76,6 +77,11 @@
     <VSCTCompile Include="MethodJumperPackage.vsct">
       <ResourceName>Menus.ctmenu</ResourceName>
     </VSCTCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Resources\CommandIcons.png">
+      <IncludeInVSIX>true</IncludeInVSIX>
+    </Content>
   </ItemGroup>
   <ItemGroup>
     <None Include="source.extension.vsixmanifest">

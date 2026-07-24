@@ -6,7 +6,7 @@ Visual Studio Community 延伸工具集。這個方案 (solution) 收錄多個�
 
 | 專案 | 說明 | 狀態 |
 |---|---|---|
-| [MethodJumper](MethodJumper/README.md) | 鍵盤優先的導覽彈窗:`Ctrl+Alt+T` 方法清單、`Ctrl+Shift+Alt+T` 屬性/型別、`Ctrl+Alt+E` 錯誤清單(錯誤/警告,可切此檔案或整個方案)。輸入即篩選,Enter 跳轉並自動關閉。支援 C#(Roslyn)、C/C++、Java。 | ✅ 可用 (v2.0) |
+| [MethodJumper](MethodJumper/README.md) | 鍵盤優先的導覽彈窗:`Ctrl+Alt+T` 方法清單、`Ctrl+Shift+Alt+T` 屬性/型別、`Ctrl+Alt+E` 錯誤清單(錯誤/警告,可切此檔案或整個方案)。輸入即篩選,Enter 跳轉,點外面即關,彈窗間可直接切換;附自訂工具列。支援 C#(Roslyn)、C/C++、Java。 | ✅ 可用 (v2.1) |
 
 之後會陸續加入其他工具專案。
 

@@ -5,15 +5,33 @@
   <Extern href="vsshlids.h" />
 
   <Commands package="guidMethodJumperPackage">
+
+    <Menus>
+      <!-- Custom toolbar. Show/hide via View > Toolbars > MethodJumper. -->
+      <Menu guid="guidMethodJumperCmdSet" id="MethodJumperToolbar" type="Toolbar">
+        <CommandFlag>DefaultDocked</CommandFlag>
+        <Strings>
+          <ButtonText>MethodJumper</ButtonText>
+          <CommandName>MethodJumper</CommandName>
+        </Strings>
+      </Menu>
+    </Menus>
+
     <Groups>
+      <!-- Group on the Tools menu -->
       <Group guid="guidMethodJumperCmdSet" id="MethodJumperMenuGroup" priority="0x0600">
         <Parent guid="guidSHLMainMenu" id="IDM_VS_MENU_TOOLS" />
+      </Group>
+      <!-- Group on the custom toolbar -->
+      <Group guid="guidMethodJumperCmdSet" id="MethodJumperToolbarGroup" priority="0x0000">
+        <Parent guid="guidMethodJumperCmdSet" id="MethodJumperToolbar" />
       </Group>
     </Groups>
 
     <Buttons>
       <Button guid="guidMethodJumperCmdSet" id="MethodJumperCommandId" priority="0x0100" type="Button">
         <Parent guid="guidMethodJumperCmdSet" id="MethodJumperMenuGroup" />
+        <Icon guid="guidImages" id="bmpMethod" />
         <Strings>
           <ButtonText>Jump to Method</ButtonText>
           <LocCanonicalName>.Tools.JumpToMethod</LocCanonicalName>
@@ -21,6 +39,7 @@
       </Button>
       <Button guid="guidMethodJumperCmdSet" id="PropertyJumperCommandId" priority="0x0101" type="Button">
         <Parent guid="guidMethodJumperCmdSet" id="MethodJumperMenuGroup" />
+        <Icon guid="guidImages" id="bmpProperty" />
         <Strings>
           <ButtonText>Jump to Property/Type</ButtonText>
           <LocCanonicalName>.Tools.JumpToProperty</LocCanonicalName>
@@ -28,13 +47,32 @@
       </Button>
       <Button guid="guidMethodJumperCmdSet" id="ErrorListCommandId" priority="0x0102" type="Button">
         <Parent guid="guidMethodJumperCmdSet" id="MethodJumperMenuGroup" />
+        <Icon guid="guidImages" id="bmpError" />
         <Strings>
           <ButtonText>Jump to Error</ButtonText>
           <LocCanonicalName>.Tools.JumpToError</LocCanonicalName>
         </Strings>
       </Button>
     </Buttons>
+
+    <Bitmaps>
+      <Bitmap guid="guidImages" href="Resources\CommandIcons.png"
+              usedList="bmpMethod, bmpProperty, bmpError" />
+    </Bitmaps>
   </Commands>
+
+  <!-- Also place the three commands on the custom toolbar -->
+  <CommandPlacements>
+    <CommandPlacement guid="guidMethodJumperCmdSet" id="MethodJumperCommandId" priority="0x0100">
+      <Parent guid="guidMethodJumperCmdSet" id="MethodJumperToolbarGroup" />
+    </CommandPlacement>
+    <CommandPlacement guid="guidMethodJumperCmdSet" id="PropertyJumperCommandId" priority="0x0101">
+      <Parent guid="guidMethodJumperCmdSet" id="MethodJumperToolbarGroup" />
+    </CommandPlacement>
+    <CommandPlacement guid="guidMethodJumperCmdSet" id="ErrorListCommandId" priority="0x0102">
+      <Parent guid="guidMethodJumperCmdSet" id="MethodJumperToolbarGroup" />
+    </CommandPlacement>
+  </CommandPlacements>
 
   <!-- Default shortcuts (can be overridden in Tools > Options > Keyboard):
        Ctrl+Alt+T       = Jump to Method (replaces Document Outline)
@@ -55,10 +93,19 @@
 
     <!-- Must match MethodJumperCommand.CommandSet -->
     <GuidSymbol name="guidMethodJumperCmdSet" value="{3f8a2b6e-9c41-4d27-a1b5-7e0d6c9f2a84}">
+      <IDSymbol name="MethodJumperToolbar" value="0x1000" />
       <IDSymbol name="MethodJumperMenuGroup" value="0x1020" />
+      <IDSymbol name="MethodJumperToolbarGroup" value="0x1030" />
       <IDSymbol name="MethodJumperCommandId" value="0x0100" />
       <IDSymbol name="PropertyJumperCommandId" value="0x0101" />
       <IDSymbol name="ErrorListCommandId" value="0x0102" />
+    </GuidSymbol>
+
+    <!-- Toolbar/menu icons (Resources\CommandIcons.png, three 16x16 tiles) -->
+    <GuidSymbol name="guidImages" value="{b7e4d2a1-3c5f-4e88-9a12-6f0d7c3e91b5}">
+      <IDSymbol name="bmpMethod" value="1" />
+      <IDSymbol name="bmpProperty" value="2" />
+      <IDSymbol name="bmpError" value="3" />
     </GuidSymbol>
   </Symbols>
 </CommandTable>

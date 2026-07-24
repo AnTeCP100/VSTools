@@ -65,6 +65,19 @@ namespace MethodJumper
             Instance = new MethodJumperCommand(package, commandService);
         }
 
+        /// <summary>Public entry points used by <see cref="JumperPopups"/> when swapping popups.</summary>
+        public void ShowMethods()
+        {
+            ThreadHelper.ThrowIfNotOnUIThread();
+            Execute(methodsMode: true);
+        }
+
+        public void ShowProperties()
+        {
+            ThreadHelper.ThrowIfNotOnUIThread();
+            Execute(methodsMode: false);
+        }
+
         /// <param name="methodsMode">
         /// true: methods/constructors/functions. false: properties and type declarations.
         /// </param>
@@ -76,6 +89,8 @@ namespace MethodJumper
             var doc = dte?.ActiveDocument;
             if (doc == null)
                 return;
+
+            JumperPopups.RefreshBindings(dte); // read current shortcuts so switching honors rebinds
 
             if (!(doc.Object("TextDocument") is TextDocument textDoc))
                 return;
@@ -106,22 +121,10 @@ namespace MethodJumper
                     return;
             }
 
+            // Filter to methods vs properties/types. Sorting (name/line) is handled in the popup.
+            // Note: the list may be empty — we still show the popup (it displays "No matching items").
             members = members
                 .Where(m => MethodKinds.Contains(m.Kind) == methodsMode)
-                .ToList();
-
-            if (members.Count == 0)
-            {
-                dte.StatusBar.Text = methodsMode
-                    ? "MethodJumper: No methods found in the current file."
-                    : "MethodJumper: No properties or types found in the current file.";
-                return;
-            }
-
-            // Sort alphabetically (case-insensitive); same name falls back to line order
-            members = members
-                .OrderBy(m => m.Name, System.StringComparer.OrdinalIgnoreCase)
-                .ThenBy(m => m.Line)
                 .ToList();
 
             var window = new MethodListWindow(members)
@@ -131,11 +134,17 @@ namespace MethodJumper
             // Set the VS main window as owner so the popup stays on the right screen and on top
             new WindowInteropHelper(window) { Owner = dte.MainWindow.HWnd };
 
+            // Modal: guarantees the popup gets keyboard focus (Esc / arrows / typing).
             if (window.ShowDialog() == true && window.SelectedMember != null)
             {
                 var selection = (TextSelection)doc.Selection;
                 selection.MoveToLineAndOffset(window.SelectedMember.Line, 1);
                 doc.Activate(); // return focus to the editor
+            }
+            else if (window.SwitchRequest != JumperTarget.None)
+            {
+                // User pressed another MethodJumper shortcut: open that popup now.
+                JumperPopups.Open(window.SwitchRequest);
             }
         }
 

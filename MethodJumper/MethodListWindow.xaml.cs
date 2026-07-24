@@ -16,24 +16,67 @@ namespace MethodJumper
     {
         private readonly List<MethodInfo> _allMembers;
         private bool _closing;
+        private bool _ready;
 
         public MethodInfo SelectedMember { get; private set; }
+
+        /// <summary>Set when the user pressed another MethodJumper shortcut to swap popups.</summary>
+        internal JumperTarget SwitchRequest { get; private set; } = JumperTarget.None;
 
         public MethodListWindow(List<MethodInfo> members)
         {
             InitializeComponent();
-            _allMembers = members;
-            MemberListBox.ItemsSource = _allMembers;
+            _allMembers = members ?? new List<MethodInfo>();
 
-            Loaded += (s, e) =>
-            {
-                MemberListBox.SelectedIndex = 0;
-                FilterBox.Focus(); // type to filter immediately; arrow keys still navigate the list
-            };
+            // Build the list before showing (avoids a re-layout during the show pass).
+            _ready = true;
+            ApplyView();
+
+            Loaded += (s, e) => FilterBox.Focus(); // type to filter immediately; arrows still navigate
+        }
+
+        /// <summary>Rebuilds the visible list from the current sort choice + filter text.</summary>
+        private void ApplyView()
+        {
+            if (!_ready)
+                return;
+
+            string keyword = FilterBox.Text?.Trim() ?? string.Empty;
+
+            IEnumerable<MethodInfo> query = _allMembers;
+            if (keyword.Length > 0)
+                query = query.Where(m => m.Name.IndexOf(keyword, System.StringComparison.OrdinalIgnoreCase) >= 0);
+
+            bool byLine = SortByLineRadio.IsChecked == true;
+            query = byLine
+                ? query.OrderBy(m => m.Line).ThenBy(m => m.Name, System.StringComparer.OrdinalIgnoreCase)
+                : query.OrderBy(m => m.Name, System.StringComparer.OrdinalIgnoreCase).ThenBy(m => m.Line);
+
+            var result = query.ToList();
+            MemberListBox.ItemsSource = result;
+            MemberListBox.SelectedIndex = result.Count > 0 ? 0 : -1;
+            EmptyText.Visibility = result.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        private void Sort_Changed(object sender, RoutedEventArgs e)
+        {
+            ApplyView();
+            if (_ready && IsLoaded)
+                FilterBox.Focus(); // keep the type-to-filter flow after clicking a sort option
         }
 
         private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
         {
+            // Another MethodJumper shortcut pressed while this popup is open: swap popups.
+            var target = JumperPopups.DetectSwitch(e);
+            if (target != JumperTarget.None)
+            {
+                SwitchRequest = target;
+                e.Handled = true;
+                CloseSafely();
+                return;
+            }
+
             switch (e.Key)
             {
                 case Key.Down:
@@ -90,17 +133,7 @@ namespace MethodJumper
             DragMove(); // borderless window: allow dragging by the header text
         }
 
-        private void FilterBox_TextChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
-        {
-            string keyword = FilterBox.Text?.Trim() ?? string.Empty;
-
-            // Simple substring match; can be replaced with fuzzy matching later
-            MemberListBox.ItemsSource = keyword.Length == 0
-                ? _allMembers
-                : _allMembers.Where(m => m.Name.IndexOf(keyword, System.StringComparison.OrdinalIgnoreCase) >= 0).ToList();
-
-            MemberListBox.SelectedIndex = 0;
-        }
+        private void FilterBox_TextChanged(object sender, System.Windows.Controls.TextChangedEventArgs e) => ApplyView();
 
         private void Window_Deactivated(object sender, System.EventArgs e)
         {

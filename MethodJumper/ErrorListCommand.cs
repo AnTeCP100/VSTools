@@ -46,6 +46,13 @@ namespace MethodJumper
             Instance = new ErrorListCommand(package, commandService);
         }
 
+        /// <summary>Public entry point used by <see cref="JumperPopups"/> when swapping popups.</summary>
+        public void ShowErrors()
+        {
+            ThreadHelper.ThrowIfNotOnUIThread();
+            Execute();
+        }
+
         private void Execute()
         {
             ThreadHelper.ThrowIfNotOnUIThread();
@@ -54,24 +61,30 @@ namespace MethodJumper
             if (dte == null)
                 return;
 
+            JumperPopups.RefreshBindings(dte); // read current shortcuts so switching honors rebinds
+
             try
             {
                 string currentFile = string.Empty;
                 try { currentFile = dte.ActiveDocument?.FullName ?? string.Empty; }
                 catch { /* ActiveDocument can throw in some editor states; ignore. */ }
 
+                // Always show the popup, even with no errors (it displays "No matching items").
                 List<ErrorInfo> errors = ReadErrors(dte);
-                if (errors.Count == 0)
-                {
-                    dte.StatusBar.Text = "ErrorList: The error list is currently empty.";
-                    return;
-                }
 
                 var window = new ErrorListWindow(errors, currentFile);
                 new System.Windows.Interop.WindowInteropHelper(window) { Owner = dte.MainWindow.HWnd };
 
+                // Modal: guarantees the popup gets keyboard focus (Esc / arrows / typing).
                 if (window.ShowDialog() == true && window.SelectedError != null)
+                {
                     Navigate(dte, window.SelectedError);
+                }
+                else if (window.SwitchRequest != JumperTarget.None)
+                {
+                    // User pressed another MethodJumper shortcut: open that popup now.
+                    JumperPopups.Open(window.SwitchRequest);
+                }
             }
             catch (Exception ex)
             {
