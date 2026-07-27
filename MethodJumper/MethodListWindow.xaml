@@ -19,7 +19,7 @@
                    Margin="2,0,0,6"
                    MouseLeftButtonDown="Header_MouseLeftButtonDown" />
         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="2,0,0,6">
-            <TextBlock Text="Sort:" Margin="0,0,8,0" VerticalAlignment="Center" Opacity="0.7" />
+            <TextBlock Text="Sort (Tab):" Margin="0,0,8,0" VerticalAlignment="Center" Opacity="0.7" />
             <RadioButton x:Name="SortByNameRadio" Content="Name" GroupName="Sort" IsChecked="True"
                          Margin="0,0,12,0" VerticalAlignment="Center" Checked="Sort_Changed" />
             <RadioButton x:Name="SortByLineRadio" Content="Line" GroupName="Sort"

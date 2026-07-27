@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011" xmlns:d="http://schemas.microsoft.com/developer/vsx-schema-design/2011">
   <Metadata>
-    <Identity Id="MethodJumper.2d65105e-7294-4dd1-905f-05e486a72405" Version="2.1" Language="en-US" Publisher="Jacky_hsu" />
+    <Identity Id="MethodJumper.2d65105e-7294-4dd1-905f-05e486a72405" Version="2.2" Language="en-US" Publisher="Jacky_hsu" />
     <DisplayName>MethodJumper</DisplayName>
     <Description xml:space="preserve">Keyboard-first navigation. Ctrl+Alt+T pops up the methods in the current file, Ctrl+Shift+Alt+T the properties/types, and Ctrl+Alt+E the Error List (errors/warnings, current file or whole solution) — type to filter, arrow keys to select, Enter to jump. Popups auto-close on selection or focus loss. Supports C# (Roslyn-based), C/C++ and Java (heuristic parser).</Description>
     <MoreInfo>https://github.com/AnTeCP100/VSTools</MoreInfo>

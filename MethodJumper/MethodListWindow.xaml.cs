@@ -10,11 +10,12 @@ namespace MethodJumper
     /// 1. Keyboard-ready on open (no Tab needed): focus is on the filter box, and
     ///    Up/Down/Enter/Esc are intercepted at the window level.
     /// 2. Auto-close after selection: Enter/double-click confirms and closes;
-    ///    losing focus (Deactivated) also closes the window.
+    ///    losing focus (Deactivated) or a click outside the window also closes it.
     /// </summary>
     public partial class MethodListWindow : Window
     {
         private readonly List<MethodInfo> _allMembers;
+        private readonly OutsideClickWatcher _outsideClick;
         private bool _closing;
         private bool _ready;
 
@@ -33,6 +34,8 @@ namespace MethodJumper
             ApplyView();
 
             Loaded += (s, e) => FilterBox.Focus(); // type to filter immediately; arrows still navigate
+
+            _outsideClick = OutsideClickWatcher.Attach(this, CloseSafely);
         }
 
         /// <summary>Rebuilds the visible list from the current sort choice + filter text.</summary>
@@ -95,7 +98,22 @@ namespace MethodJumper
                     CloseSafely();
                     e.Handled = true;
                     break;
+                case Key.Tab:
+                    // Repurposed from WPF focus traversal: there is nothing worth tabbing to
+                    // (focus stays in the filter box), so Tab flips the sort order instead.
+                    ToggleSort();
+                    e.Handled = true;
+                    break;
             }
+        }
+
+        /// <summary>Flips between the two sort orders. Checking a radio raises Sort_Changed, which refreshes the list.</summary>
+        private void ToggleSort()
+        {
+            if (SortByLineRadio.IsChecked == true)
+                SortByNameRadio.IsChecked = true;
+            else
+                SortByLineRadio.IsChecked = true;
         }
 
         private void MoveSelection(int delta)
@@ -130,7 +148,11 @@ namespace MethodJumper
 
         private void Header_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
+            // DragMove runs its own modal move loop and needs the mouse, so hand the
+            // outside-click capture over for the duration of the drag.
+            _outsideClick.Suspend();
             DragMove(); // borderless window: allow dragging by the header text
+            _outsideClick.Resume();
         }
 
         private void FilterBox_TextChanged(object sender, System.Windows.Controls.TextChangedEventArgs e) => ApplyView();

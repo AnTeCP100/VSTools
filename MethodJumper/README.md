@@ -1,6 +1,6 @@
 # MethodJumper
 
-> **v2.1** — 彈窗改為非強制回應(點視窗外即關閉)、彈窗間可直接切換、新增自訂工具列與圖示。
+> **v2.2** — 點擊彈窗外即可關閉、`Tab` 切換排序方式。
 
 輕量 VSIX 延伸模組:按 `Ctrl+Alt+T` 跳出目前檔案的方法清單,鍵盤選取後 Enter 直接跳轉並自動關閉。用來取代體驗不佳的內建 Document Outline(直接沿用它的快捷鍵)。
 
@@ -14,9 +14,9 @@
 
 1. 在程式碼檔案中按快捷鍵(或用 **MethodJumper 工具列**上的三個按鈕,或 `Tools > Jump to Method` / `Jump to Property/Type` / `Jump to Error`)
 2. 直接輸入文字即可篩選成員名稱(不分大小寫),清單依字母排序
-3. `↑` / `↓` 選取,`Enter` 跳轉並關閉,`Esc` 關閉
+3. `↑` / `↓` 選取,`Enter` 跳轉並關閉,`Esc` 或**點擊彈窗以外任何位置**關閉
 4. 彈窗開啟時,直接按另一個 MethodJumper 快捷鍵即可**切換到對應清單**(不必先關閉)
-5. 方法/屬性清單上方可選**排序方式**:`Name`(名稱)或 `Line`(行號)
+5. 方法/屬性清單上方可選**排序方式**:`Name`(名稱)或 `Line`(行號),按 `Tab` 可直接切換
 
 > 工具列預設顯示;若被關閉,可到 `View > Toolbars > MethodJumper` 重新開啟。
 
@@ -61,6 +61,7 @@
 | `ErrorInfo.cs` | 資料模型(等級、描述、行號、欄號、檔名、專案) |
 | `ErrorListWindow.xaml(.cs)` | 錯誤清單 Popup,含等級/範圍切換與跳轉 |
 | `JumperPopups.cs` | 彈窗協調器:同時只開一個、快捷鍵手勢偵測與切換 |
+| `OutsideClickWatcher.cs` | 以滑鼠 capture 偵測「點擊彈窗外」並關閉彈窗 |
 | `MethodJumperPackage.vsct` | Command/工具列定義、圖示與快捷鍵綁定 |
 | `Resources/CommandIcons.png` | 工具列圖示條(3 個 16x16:Method/Property/Error) |
 
@@ -71,11 +72,14 @@
 - Roslyn 套件用 `ExcludeAssets="runtime"` 引用,執行時使用 VS 內建的 Roslyn,不會增加 VSIX 體積;需 VS 17.4 以上。
 - 三個 GUID/ID 必須保持一致:`MethodJumperPackage.PackageGuidString` ↔ `.vsct` 的 `guidMethodJumperPackage`;`MethodJumperCommand.CommandSet` + `CommandId` ↔ `.vsct` 的 `guidMethodJumperCmdSet` + `MethodJumperCommandId`。
 - 錯誤清單彈窗必須在 **建構子**(顯示前)就設定 `ItemsSource`;若改在 `Loaded` 事件才設,會在視窗顯示到一半觸發同步版面重算而卡死。唯讀計算屬性(如 `FileNameShort`)的綁定要加 `Mode=OneWay`。
-- 彈窗為 **modal**(`ShowDialog`),以確保能穩定取得鍵盤焦點(在 VS 中 modeless 彈窗常收不到鍵盤事件)。因此「點 VS 編輯區關閉」無法用(modal 會擋住 VS 點擊);關閉方式為 Esc、選取、或點到其他程式(觸發 `Deactivated`)。
+- 彈窗為 **modal**(`ShowDialog`),以確保能穩定取得鍵盤焦點(在 VS 中 modeless 彈窗常收不到鍵盤事件)。關閉方式為 Esc、選取、點擊彈窗以外任何位置、或切到其他程式(觸發 `Deactivated`)。
+- `Tab` 在方法/屬性彈窗被改為切換排序,不再做焦點跳轉(彈窗內焦點固定在篩選框,沒有需要 Tab 過去的控制項)。這是在彈窗自己的 `PreviewKeyDown` 攔截 WPF 的焦點導覽,**不涉及 VS 的鍵盤設定**;VS 的 `Tab`(編輯器縮排)是文字編輯器命令,modal 彈窗開啟時本來就不會觸發。
+- 「點擊彈窗外關閉」由 `OutsideClickWatcher.cs` 實作。modal 會停用擁有者視窗,點 VS 時彈窗收不到任何事件、`Deactivated` 也不會觸發;因此改用 `Mouse.Capture(window, CaptureMode.SubTree)` 讓同一 UI 執行緒的所有滑鼠點擊都路由到彈窗,再以 `PreviewMouseDown` 的座標判斷是否落在視窗範圍外。子控制項(文字選取、捲軸拖曳)搶走 capture 後會在釋放時自動取回;`DragMove` 需要獨佔滑鼠,所以拖曳標題列前後會 `Suspend()` / `Resume()`。關閉用的那一次點擊會被吃掉,不會傳給 VS(與右鍵選單、下拉選單的行為一致)。
 - 彈窗間切換:開彈窗前用 `JumperPopups.RefreshBindings` 從 VS 讀取三個命令**當前實際綁定的快捷鍵**,因此使用者改綁後仍可切換。偵測按鍵時,Alt 修飾鍵用 Win32 `GetAsyncKeyState` 讀實體按鍵狀態,因為 VS 會在 modal 對話框攔掉 Alt 訊息,`Keyboard.Modifiers` 讀不到。
 
 ## 版本紀錄
 
+- **v2.2** — 彈窗新增「點擊視窗外即關閉」(`OutsideClickWatcher`,以滑鼠 capture 突破 modal 限制,不影響原本的 Esc / `Deactivated`);方法/屬性清單改用 `Tab` 切換排序方式(取代 WPF 預設的焦點跳轉,不需修改 VS 鍵盤設定)。
 - **v2.1** — 方法/屬性清單新增排序選擇(名稱 / 行號);彈窗開啟時按另一個 MethodJumper 快捷鍵可直接切換清單;任一清單即使是空的也會彈出(顯示 No matching items);新增自訂 MethodJumper 工具列與三個圖示。彈窗維持 modal(`ShowDialog`)以確保鍵盤焦點(Esc / 方向鍵 / 輸入)穩定可用。
 - **v2.0** — 新增 `Ctrl+Alt+E` 錯誤清單彈窗:讀取 VS 錯誤清單,可切換錯誤/警告/訊息與「此檔案/全部檔案」,Enter 開檔跳轉;錯誤紅、警告黃標色。
 - **v1.1** — 方法清單 (`Ctrl+Alt+T`) 與屬性/型別清單 (`Ctrl+Shift+Alt+T`)。

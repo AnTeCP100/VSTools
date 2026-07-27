@@ -8,13 +8,15 @@ namespace MethodJumper
 {
     /// <summary>
     /// WPF popup for the Error List. Same interaction model as <see cref="MethodListWindow"/>:
-    /// keyboard-ready on open, Enter/double-click confirms and closes, focus loss auto-closes.
+    /// keyboard-ready on open, Enter/double-click confirms and closes, focus loss or an
+    /// outside click auto-closes.
     /// Adds level toggles (Error/Warning/Message) and a "this file / all files" scope toggle.
     /// </summary>
     public partial class ErrorListWindow : Window
     {
         private readonly List<ErrorInfo> _allErrors;
         private readonly string _currentFile;
+        private readonly OutsideClickWatcher _outsideClick;
         private bool _closing;
         private bool _ready;
 
@@ -36,6 +38,8 @@ namespace MethodJumper
             ApplyFilter();
 
             Loaded += (s, e) => FilterBox.Focus();
+
+            _outsideClick = OutsideClickWatcher.Attach(this, CloseSafely);
         }
 
         /// <summary>Rebuilds the visible list from toggles + filter text.</summary>
@@ -160,7 +164,14 @@ namespace MethodJumper
 
         private void ErrorListBox_MouseDoubleClick(object sender, MouseButtonEventArgs e) => ConfirmSelection();
 
-        private void Header_MouseLeftButtonDown(object sender, MouseButtonEventArgs e) => DragMove();
+        private void Header_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            // DragMove runs its own modal move loop and needs the mouse, so hand the
+            // outside-click capture over for the duration of the drag.
+            _outsideClick.Suspend();
+            DragMove();
+            _outsideClick.Resume();
+        }
 
         private void Window_Deactivated(object sender, EventArgs e) => CloseSafely();
 
