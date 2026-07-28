@@ -1,7 +1,6 @@
 using System;
 using System.Windows;
 using System.Windows.Input;
-using System.Windows.Threading;
 
 namespace MethodJumper
 {
@@ -50,8 +49,11 @@ namespace MethodJumper
                 Mouse.Capture(null);
         }
 
-        /// <summary>Takes the capture back after <see cref="Suspend"/>.</summary>
-        public void Resume() => RecaptureLater();
+        /// <summary>
+        /// Takes the capture back after <see cref="Suspend"/>. If the move loop has not released
+        /// the mouse yet this is a no-op — <see cref="OnLostMouseCapture"/> picks it up instead.
+        /// </summary>
+        public void Resume() => Recapture();
 
         private void OnLoaded(object sender, RoutedEventArgs e) => Recapture();
 
@@ -83,17 +85,13 @@ namespace MethodJumper
             // A child element may grab the capture for itself (text selection, scrollbar drag).
             // That is fine while it lasts; take the capture back once it is released, otherwise
             // the next outside click would go unnoticed.
+            // Mouse.Captured is already updated here, so a non-null value means a child just
+            // took over; only a full release (null) needs us to step back in. Re-capturing
+            // synchronously is what WPF's own Popup does in this handler.
             if (_stopped || Mouse.Captured != null)
                 return;
 
-            RecaptureLater();
-        }
-
-        private void RecaptureLater()
-        {
-            // Re-capturing inside the LostMouseCapture handler re-enters WPF's input code, so
-            // queue it instead.
-            _window.Dispatcher.BeginInvoke(new Action(Recapture), DispatcherPriority.Input);
+            Recapture();
         }
 
         private void Recapture()

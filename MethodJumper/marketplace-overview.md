@@ -2,6 +2,8 @@
 
 Keyboard-first navigation for Visual Studio. Stop reaching for the mouse or fighting docked tool windows — press a shortcut, type a few letters, hit Enter, and you're there.
 
+**New in v2.2** — popups now close when you click anywhere outside them, and **Tab** flips the sort order between Name and Line.
+
 ## Shortcuts
 
 | Shortcut | Popup |

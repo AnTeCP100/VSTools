@@ -70,6 +70,7 @@
 - `Ctrl+Alt+T` 原本是 VS 內建「文件大綱 (Document Outline)」的快捷鍵,安裝後會被本命令取代;想調整或還原,到 `Tools > Options > Environment > Keyboard` 搜尋 `Tools.JumpToMethod` 重新綁定。
 - `Ctrl+Alt+E` 在 VS 預設設定檔綁定的是「例外設定 (Debug.Exceptions)」;安裝後於文字編輯器情境會被本命令取代。若常用例外設定,可到 `Tools > Options > Environment > Keyboard` 搜尋 `Tools.JumpToError` 改綁其他鍵。
 - Roslyn 套件用 `ExcludeAssets="runtime"` 引用,執行時使用 VS 內建的 Roslyn,不會增加 VSIX 體積;需 VS 17.4 以上。
+- 改版號時三處要一起改:`source.extension.vsixmanifest` 的 `Identity Version`(VS 判斷更新用)、`Properties/AssemblyInfo.cs` 的 `AssemblyVersion` / `AssemblyFileVersion`(組件內部版號)、以及 README / marketplace-overview 的版本紀錄。
 - 三個 GUID/ID 必須保持一致:`MethodJumperPackage.PackageGuidString` ↔ `.vsct` 的 `guidMethodJumperPackage`;`MethodJumperCommand.CommandSet` + `CommandId` ↔ `.vsct` 的 `guidMethodJumperCmdSet` + `MethodJumperCommandId`。
 - 錯誤清單彈窗必須在 **建構子**(顯示前)就設定 `ItemsSource`;若改在 `Loaded` 事件才設,會在視窗顯示到一半觸發同步版面重算而卡死。唯讀計算屬性(如 `FileNameShort`)的綁定要加 `Mode=OneWay`。
 - 彈窗為 **modal**(`ShowDialog`),以確保能穩定取得鍵盤焦點(在 VS 中 modeless 彈窗常收不到鍵盤事件)。關閉方式為 Esc、選取、點擊彈窗以外任何位置、或切到其他程式(觸發 `Deactivated`)。
